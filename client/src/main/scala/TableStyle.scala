@@ -29,6 +29,12 @@ import org.scalajs.dom
   *     own; and `--list-max-block-size` (`24rem`), the height a [[sticky]]
   *     table scrolls within.
   *
+  * The look is held by the classes alone, so a table a host draws by hand takes
+  * it too: `list-table` on the `table`, inside a `list-table-scroll` box for
+  * the border and the scrolling (with `list-table-sticky` for a sticky header),
+  * and whichever of the [[Table]]'s other classes apply, such as `list-row`,
+  * `list-row-selected` and `list-numeric`.
+  *
   * The colours left unset are mixed from the text's own colour, so the look
   * follows a light or dark page by itself. Only logical properties are used, so
   * it mirrors in right-to-left languages.
@@ -41,8 +47,11 @@ object TableStyle:
   /** The stylesheet, as CSS text, for a host which adds it to the page itself. */
   val css: String = """@layer eunomia {
 
-  /* Each property a host may set is read once, here, with its default. */
-  .list-table-frame {
+  /* Each property a host may set is read once, here, with its default: on
+     each of the three, so that a table drawn by hand needs no frame. */
+  .list-table-frame,
+  .list-table-scroll,
+  .list-table {
     --_pad-block: var(--list-padding-block, 8px);
     --_pad-inline: var(--list-padding-inline, 10px);
     --_radius: var(--list-radius, 6px);
@@ -70,7 +79,6 @@ object TableStyle:
     inline-size: 100%;
     border-collapse: separate;
     border-spacing: 0;
-    font-size: inherit;
   }
 
   .list-table th,
@@ -117,7 +125,8 @@ object TableStyle:
   }
 
   /* The whole header sticks, as it may be two rows tall. */
-  .list-table-sticky .list-table-scroll {
+  .list-table-sticky .list-table-scroll,
+  .list-table-scroll.list-table-sticky {
     max-block-size: var(--list-max-block-size, 24rem);
     overflow-y: auto;
   }

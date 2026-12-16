@@ -28,7 +28,8 @@ in a database or over the wire, for full stack websites built on Slick and Lamin
   (`core/src/test/scalajvm`). A missing class shows only when JS is linked, as in `eunomiaCoreJS/test`.
 - `client` (`com.alecdorrington.eunomia.client`) - `ListSource`, `ListState`, an unstyled `Table` and `TableStyle`,
   its optional default look: plain CSS text in the cascade layer `eunomia`, added to the page by `install()`,
-  restyled through `--list-*` custom properties (each read once, on `.list-table-frame`, with its default).
+  restyled through `--list-*` custom properties (each read once, with its default, on the frame, the box and the
+  table alike, so that a host's hand-drawn table with the same classes takes the look without a frame).
   It is a string, as `laminar-css` had no release on Maven Central when it was written; don't depend on a
   component library for it. The classes are named once, in `Hooks`: a class added to the `Table` goes there
   and into `TableStyle.css`, and `TableStyleSuite` fails if the two differ, if a `--list-*` property is read

@@ -135,6 +135,22 @@ For a header that stays in view while the rows scroll within a box of limited he
 Table(list, columns, key = _.id).amend(TableStyle.sticky)
 ```
 
+The look is held by the classes alone, so a table you draw by hand takes it too:
+
+```scala
+div(
+  cls := "list-table-scroll", // Add "list-table-sticky" for a sticky header.
+  table(
+    cls := "list-table",
+    // A heading's text is muted inside a span, as the Table draws it.
+    thead(tr(th(span("Team")), th(cls := "list-numeric", span("Members")))),
+    tbody(teams.map(team =>
+      tr(cls := "list-row", td(team.name), td(cls := "list-numeric", team.size.toString)),
+    )),
+  ),
+)
+```
+
 To restyle it, set any of its custom properties, on `:root` or on anything around a table:
 
 | Property | Default | Styles |
