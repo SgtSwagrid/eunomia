@@ -11,14 +11,18 @@ import com.raquo.laminar.api.L.*
   * filter in [[com.alecdorrington.eunomia.model.CellFilter]] syntax; a row per
   * item; and, while the list is paged, a pager.
   *
-  * Unstyled: the host styles it through these classes:
-  *   - `list-table`, the table, inside `list-table-frame`, which also holds the
-  *     pager and the notes;
+  * Unstyled until the host adds [[TableStyle]], the default look, or styles it
+  * itself through these classes:
+  *   - `list-table`, the table, inside `list-table-scroll`, its own box, inside
+  *     `list-table-frame`, which also holds the pager and the notes;
   *   - `list-sort`, a heading's ordering button, with `list-sorted-asc` or
   *     `list-sorted-desc` while the list is ordered by its field;
   *   - `list-filter`, a header cell's input, with `list-filter-invalid` while
   *     its text cannot be read;
-  *   - `list-row`, each row, with `list-row-selected` on the selected one;
+  *   - `list-numeric`, each cell of a [[Table.Column.numeric]] column, header
+  *     cells included;
+  *   - `list-row`, each row, with `list-row-selectable` where rows can be
+  *     selected and `list-row-selected` on the selected one;
   *   - `list-empty` and `list-problem`, the notes shown for an empty list and a
   *     query that could not be run; and `list-pager`, `list-page`,
   *     `list-range`.
@@ -43,6 +47,9 @@ object Table:
     *
     * @param filterable
     *   Whether a filter on the field may be typed into the header cell.
+    *
+    * @param numeric
+    *   Whether the column holds numbers, to be aligned by their digits.
     */
   final case class Column[X]
     (
@@ -50,13 +57,14 @@ object Table:
       render: Signal[X] => Modifier[HtmlElement],
       field: Option[String] = None,
       filterable: Boolean = true,
+      numeric: Boolean = false,
     )
 
   object Column:
 
     /**
       * Creates a column showing one field's value as plain text, ordered and
-      * filtered by it.
+      * filtered by it, and [[Column.numeric]] if the field holds numbers.
       *
       * @tparam X
       *   The type of the items.
@@ -70,8 +78,12 @@ object Table:
       * @return
       *   A column of the field.
       */
-    def of[X](label: String, field: Field[X, ?]): Column[X] =
-      formatted(label, field)(item => field.valueOf(item).fold("")(plain))
+    def of[X](label: String, field: Field[X, ?]): Column[X] = formatted(
+      label,
+      field,
+    )(item => field.valueOf(item).fold("")(plain)).copy(numeric =
+      isNumeric(field.kind),
+    )
 
     /**
       * Creates a column showing each item as text, ordered and filtered by one
@@ -100,6 +112,10 @@ object Table:
       item => text <-- item.map(format),
       Some(field.name),
     )
+
+    private def isNumeric(kind: Kind): Boolean = kind match
+      case Kind.Integer | Kind.Real => true
+      case Kind.Text | Kind.Flag    => false
 
     private def plain(value: Value): String = value match
       case Value.Text(text)      => text
@@ -148,40 +164,44 @@ object Table:
       emptyNote: String = "Nothing to show.",
     )
     : HtmlElement = div(
-    cls := "list-table-frame",
-    table(
-      cls := "list-table",
-      thead(
-        tr(columns.map(heading(list, _))),
-        Option.when(columns.exists(filterField(_).isDefined))(tr(
-          columns.map(filterCell(list, _)),
-        )),
-      ),
-      tbody(
-        children <--
-          list
-            .items
-            .splitSeq(key)(item =>
-              row(columns, item.key, item, select, selected),
-            ),
+    cls := Hooks.frame,
+    div(
+      cls := Hooks.scroll,
+      table(
+        cls := Hooks.table,
+        thead(
+          tr(columns.map(heading(list, _))),
+          Option.when(columns.exists(filterField(_).isDefined))(tr(
+            columns.map(filterCell(list, _)),
+          )),
+        ),
+        tbody(
+          children <--
+            list
+              .items
+              .splitSeq(key)(item =>
+                row(columns, item.key, item, select, selected),
+              ),
+        ),
       ),
     ),
     p(
       emptyNote,
-      cls := "list-empty",
+      cls := Hooks.empty,
       visibleWhen(list.items.map(_.isEmpty)),
     ),
-    child.maybe <-- list.problem.map(_.map(p(_, cls := "list-problem"))),
+    child.maybe <-- list.problem.map(_.map(p(_, cls := Hooks.problem))),
     pager(list),
   )
 
   private def heading[X](list: ListState[X], column: Column[X]): HtmlElement =
     th(
+      numeric(column),
       column.field match
         case None        => span(column.label)
         case Some(field) => button(
             column.label,
-            cls := "list-sort",
+            cls := Hooks.sort,
             cls <-- list.orderOf(field).map(sortedClass),
             onClick --> (_ => list.toggleOrder(field)),
           ),
@@ -189,15 +209,18 @@ object Table:
 
   private def filterCell[X]
     (list: ListState[X], column: Column[X])
-    : HtmlElement = th(filterField(column).map(filterInput(list, _)))
+    : HtmlElement = th(
+    numeric(column),
+    filterField(column).map(filterInput(list, _)),
+  )
 
   private def filterInput[X](list: ListState[X], field: String): HtmlElement =
     val problem = list.cellProblem(field)
     input(
       typ         := "text",
-      cls         := "list-filter",
+      cls         := Hooks.filter,
       placeholder := list.kindOf(field).fold("")(hint),
-      cls("list-filter-invalid") <-- problem.map(_.isDefined),
+      cls(Hooks.filterInvalid) <-- problem.map(_.isDefined),
       title <-- problem.map(_.getOrElse("")),
       controlled(
         value <-- list.cell(field),
@@ -214,16 +237,17 @@ object Table:
       selected: Signal[Option[K]],
     )
     : HtmlElement = tr(
-    cls := "list-row",
-    cls("list-row-selected") <-- selected.map(_.contains(id)),
+    cls                      := Hooks.row,
+    cls(Hooks.rowSelectable) := select.isDefined,
+    cls(Hooks.rowSelected) <-- selected.map(_.contains(id)),
     select.map(choose => onClick --> (_ => choose(id))),
-    columns.map(column => td(column.render(item))),
+    columns.map(column => td(numeric(column), column.render(item))),
   )
 
   private def pager[X](list: ListState[X]): HtmlElement =
     val shown = list.page.combineWith(list.total)
     div(
-      cls := "list-pager",
+      cls := Hooks.pager,
       visibleWhen(list.page.map(_.isDefined)),
       turner(
         list,
@@ -231,7 +255,7 @@ object Table:
         list.page.map(_.forall(_.offset == 0)),
       )(_.previous),
       span(
-        cls := "list-range",
+        cls := Hooks.range,
         text <-- shown.mapN(range),
       ),
       turner(list, "›", shown.mapN(atEnd))(_.next),
@@ -246,18 +270,21 @@ object Table:
     (turn: Page => Page)
     : HtmlElement = button(
     arrow,
-    cls := "list-page",
+    cls := Hooks.page,
     disabled <-- blocked,
     onClick.compose(_.sample(list.page)) -->
       (_.foreach(page => list.showPage(turn(page)))),
   )
+
+  private def numeric[X](column: Column[X]): Modifier[HtmlElement] =
+    cls(Hooks.numeric) := column.numeric
 
   private def filterField[X](column: Column[X]): Option[String] = column
     .field
     .filter(_ => column.filterable)
 
   private def sortedClass(key: Option[Order]): String = key.fold("")(key =>
-    if key.descending then "list-sorted-desc" else "list-sorted-asc",
+    if key.descending then Hooks.sortedDesc else Hooks.sortedAsc,
   )
 
   private def hint(kind: Kind): String = kind match
