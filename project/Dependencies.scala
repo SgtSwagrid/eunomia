@@ -9,7 +9,7 @@ object Dependencies:
     val circe      = "0.14.17"
     val cats       = "2.13.0"
     val slick      = "3.6.1"
-    val h2         = "2.5.252"
+    val h2         = "2.6.260"
     val scalajs    = "2.8.1"
     val laminar    = "18.0.0-M5"
     val munit      = "1.3.6"
