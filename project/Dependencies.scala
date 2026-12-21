@@ -12,7 +12,7 @@ object Dependencies:
     val h2         = "2.6.260"
     val scalajs    = "2.8.1"
     val laminar    = "18.0.0-M5"
-    val munit      = "1.3.6"
+    val munit      = "1.3.7"
     val sttpClient = "3.11.1"
 
   lazy val tapir = libraryDependencies ++= Seq(
