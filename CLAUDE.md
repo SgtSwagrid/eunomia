@@ -26,7 +26,19 @@ in a database or over the wire, for full stack websites built on Slick and Lamin
   nothing in `core` or `client` may use `java.util.Locale` or `java.time`, which Scala.js lacks without a library.
   `ListSchema.contains` folds case with `regionMatches` for this reason, and the default-locale test is JVM only
   (`core/src/test/scalajvm`). A missing class shows only when JS is linked, as in `eunomiaCoreJS/test`.
-- `client` (`com.alecdorrington.eunomia.client`) - `ListSource`, `ListState` and an unstyled `Table`. A server's
+- `client` (`com.alecdorrington.eunomia.client`) - `ListSource`, `ListState`, an unstyled `Table` and `TableStyle`,
+  its optional default look: plain CSS text in the cascade layer `eunomia`, added to the page by `install()`,
+  restyled through `--list-*` custom properties.
+  It is a string, as `laminar-css` had no release on Maven Central when it was written; don't depend on a
+  component library for it. The classes are named once, in `Hook`: a class added to the `Table` goes there
+  and into `TableStyle.css`, and `TableStyleSuite` fails if the two differ, if a `--list-*` property is read
+  without a default, or if a side is named (`left`, `width`, ...). What `Visibility` hides, its inline
+  `display: none` hides whatever the stylesheet sets, so no `display` there is ever `!important`. A shared
+  rule's declarations come before the rules of the classes it names, which override them. The stylesheet
+  never mirrors the pager's arrows, which the browser already does (`‹` and `›` are mirrored characters),
+  and puts no `color` on a cell, as the default colours are mixed from `currentColor` where they are used. The tests
+  run in Node with no DOM, so a change to the look is checked by eye in a browser. The `Table` has no
+  loading state to style: `ListSource.load` gives no sign of a request on its way. A server's
   list is read with the private `Fetched`, on the browser's `fetch`, as laminext has no release for Laminar 18.
   `ListSource` was named `Source` once and clashed with Laminar's `L.*`; don't reintroduce that.
   An endpoint's list is reloaded by its `reloads` stream (the host says when, as nothing here sees writes),

@@ -43,7 +43,7 @@ libraryDependencies += "com.alecdorrington" %% "eunomia-tapir" % "{version}"
 |--------|----------|----------|
 | [`eunomia-core`](core)     | JVM + JS | The query model, the shared list schema, and its query parameters. |
 | [`eunomia-server`](server) | JVM      | Answering queries over a database table, with any Slick profile.   |
-| [`eunomia-client`](client) | JS       | Headless list state, and an unstyled table component.              |
+| [`eunomia-client`](client) | JS       | Headless list state, a table component, and its optional look.     |
 | [`eunomia-tapir`](tapir)   | JVM + JS | The endpoint inputs and outputs, for a server built on Tapir.      |
 
 Nothing but `eunomia-tapir` depends on [Tapir](https://tapir.softwaremill.com/), so a server built on
@@ -111,6 +111,79 @@ Table(
   key = _.id,
 )
 ```
+
+## Styling it
+
+The table is drawn unstyled, with a class on each part for a host to style it by (they are
+listed on [`Table`](client/src/main/scala/Table.scala)). `TableStyle` is a default look for it,
+which a host may take or leave. Add it to the page once, as the application starts:
+
+```scala
+TableStyle.install() // Or add the text of TableStyle.css to the page yourself.
+```
+
+It gives a bordered box that a wide table scrolls sideways within (never the page), quiet
+headings that show how the list is ordered, a faint background under the row pointed at and a
+soft accent on the selected one, numbers aligned by their digits (`Column.of` knows a numeric
+field; say `numeric = true` on any other column), and a pager and notes to match. Its colours are
+mixed from the text's own, so it follows a light or dark page by itself, and it names no left or
+right, so it mirrors in right-to-left languages.
+
+For a header that stays in view while the rows scroll within a box of limited height:
+
+```scala
+Table(list, columns, key = _.id).amend(TableStyle.sticky)
+```
+
+The look is held by the classes alone, so a table you draw by hand takes it too:
+
+```scala
+div(
+  cls := "list-table-scroll", // Add "list-table-sticky" for a sticky header.
+  table(
+    cls := "list-table",
+    // A heading's text is muted inside a span, as the Table draws it.
+    thead(tr(th(span("Team")), th(cls := "list-numeric", span("Members")))),
+    tbody(teams.map(team =>
+      tr(cls := "list-row", td(team.name), td(cls := "list-numeric", team.size.toString)),
+    )),
+  ),
+)
+```
+
+To restyle it, set any of its custom properties, on `:root` or on anything around a table:
+
+| Property | Default | Styles |
+|----------|---------|--------|
+| `--list-font-size`, `--list-heading-font-size` | `14px`, `12px` | The text of the rows (a length in `px` or `rem`, as one relative to the text around it is taken at each level of the table) and of the headings. |
+| `--list-padding-block`, `--list-padding-inline` | `8px`, `10px` | The padding of each cell. |
+| `--list-radius` | `6px` | The corners of the box, the inputs and the pager's buttons. |
+| `--list-border` | The text's colour, at 15% | Every border. |
+| `--list-muted` | The text's colour, at 65% | Headings, the empty note and the pager's range. |
+| `--list-faint` | The text's colour, at 5% | The background of the headings and of the row pointed at. |
+| `--list-accent` | `#2563eb` | The ordering's mark and keyboard focus. |
+| `--list-selected` | The accent, at 14% | The background of the selected row. |
+| `--list-danger` | `#dc2626` | A filter that cannot be read, and a query that could not be run. |
+| `--list-surface` | `Canvas` | The opaque colour behind sticky headings: set it where the page's background is not the browser's own. |
+| `--list-max-block-size` | `24rem` | The height a sticky table scrolls within. |
+
+```css
+:root {
+  --list-accent: var(--brand);
+  --list-radius: 0;
+}
+```
+
+For anything else, write a rule of your own. Every rule of `TableStyle` sits in the cascade layer
+`eunomia`, so yours wins whatever its specificity, with no `!important`:
+
+```css
+.list-sort { text-transform: uppercase; }
+```
+
+That holds for rules in no layer. If your own styles are layered, name `eunomia` before them
+(`@layer eunomia, app;`). The same ordering means a reset of yours that is in no layer and styles
+every `button`, `th` or `input` also overrides the look where the two meet.
 
 ## Keeping it live
 
