@@ -14,16 +14,6 @@ import org.scalajs.dom
   * hosts need no rule at all, only its `--list-*` custom properties, set on
   * `:root` or on anything around a table, which the README lists with their
   * defaults.
-  *
-  * The look is held by the classes alone, so a table a host draws by hand takes
-  * it too: `list-table` on the `table`, inside a `list-table-scroll` box for
-  * the border and the scrolling (with `list-table-sticky` for a sticky header),
-  * and whichever of the [[Table]]'s other classes apply, such as `list-row`,
-  * `list-row-selected` and `list-numeric`.
-  *
-  * The colours left unset are mixed from the text's own colour, so the look
-  * follows a light or dark page by itself. No left or right is named, so it
-  * mirrors in right-to-left languages.
   */
 object TableStyle:
 
@@ -33,8 +23,9 @@ object TableStyle:
   /** The stylesheet, as CSS text, for a host which adds it to the page itself. */
   val css: String = raw"""@layer $layer {
 
-  /* Each property a host may set is read once, here, with its default: on
-     each of the three, so that a table drawn by hand needs no frame. */
+  /* The properties more than one rule uses are read once, here, with their
+     defaults: on each of the three, so that a table drawn by hand needs no
+     frame. */
   .list-table-frame,
   .list-table-scroll,
   .list-table {

@@ -155,7 +155,7 @@ To restyle it, set any of its custom properties, on `:root` or on anything aroun
 
 | Property | Default | Styles |
 |----------|---------|--------|
-| `--list-font-size`, `--list-heading-font-size` | `14px`, `12px` | The text of the rows and of the headings: a length in `px` or `rem`, as one relative to the text around it is taken at each level of the table. |
+| `--list-font-size`, `--list-heading-font-size` | `14px`, `12px` | The text of the rows (a length in `px` or `rem`, as one relative to the text around it is taken at each level of the table) and of the headings. |
 | `--list-padding-block`, `--list-padding-inline` | `8px`, `10px` | The padding of each cell. |
 | `--list-radius` | `6px` | The corners of the box, the inputs and the buttons. |
 | `--list-border` | The text's colour, at 15% | Every border. |
