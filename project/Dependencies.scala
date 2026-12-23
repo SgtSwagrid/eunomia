@@ -5,15 +5,15 @@ object Dependencies:
 
   object V:
 
-    val tapir      = "1.14.1"
+    val tapir      = "1.14.5"
     val circe      = "0.14.17"
     val cats       = "2.13.0"
     val slick      = "3.6.1"
-    val h2         = "2.5.252"
+    val h2         = "2.6.260"
     val scalajs    = "2.8.1"
     val laminar    = "18.0.0-M5"
-    val munit      = "1.3.6"
-    val sttpClient = "3.11.0"
+    val munit      = "1.3.7"
+    val sttpClient = "3.11.1"
 
   lazy val tapir = libraryDependencies ++= Seq(
     "com.softwaremill.sttp.tapir" %% "tapir-core"       % V.tapir,
