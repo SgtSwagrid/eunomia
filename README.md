@@ -157,9 +157,9 @@ To restyle it, set any of its custom properties, on `:root` or on anything aroun
 |----------|---------|--------|
 | `--list-font-size`, `--list-heading-font-size` | `14px`, `12px` | The text of the rows (a length in `px` or `rem`, as one relative to the text around it is taken at each level of the table) and of the headings. |
 | `--list-padding-block`, `--list-padding-inline` | `8px`, `10px` | The padding of each cell. |
-| `--list-radius` | `6px` | The corners of the box, the inputs and the buttons. |
+| `--list-radius` | `6px` | The corners of the box, the inputs and the pager's buttons. |
 | `--list-border` | The text's colour, at 15% | Every border. |
-| `--list-muted` | The text's colour, at 65% | Headings, notes and the pager's range. |
+| `--list-muted` | The text's colour, at 65% | Headings, the empty note and the pager's range. |
 | `--list-faint` | The text's colour, at 5% | The background of the headings and of the row pointed at. |
 | `--list-accent` | `#2563eb` | The ordering's mark and keyboard focus. |
 | `--list-selected` | The accent, at 14% | The background of the selected row. |

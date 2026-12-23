@@ -36,9 +36,7 @@ object TableStyle:
     --_muted: var(--list-muted, color-mix(in srgb, currentColor 65%, transparent));
     --_faint: var(--list-faint, color-mix(in srgb, currentColor 5%, transparent));
     --_accent: var(--list-accent, #2563eb);
-    --_selected: var(--list-selected, color-mix(in srgb, var(--_accent) 14%, transparent));
     --_danger: var(--list-danger, #dc2626);
-    --_surface: var(--list-surface, Canvas);
     font-size: var(--list-font-size, 14px);
   }
 
@@ -118,7 +116,7 @@ object TableStyle:
   }
 
   .list-table-sticky th {
-    background-color: var(--_surface);
+    background-color: var(--list-surface, Canvas);
   }
 
   .list-sort,
@@ -209,7 +207,7 @@ object TableStyle:
   }
 
   .list-row.list-row-selected td {
-    background-color: var(--_selected);
+    background-color: var(--list-selected, color-mix(in srgb, var(--_accent) 14%, transparent));
   }
 
   .list-empty,
