@@ -126,8 +126,8 @@ It gives a bordered box that a wide table scrolls sideways within (never the pag
 headings that show how the list is ordered, a faint background under the row pointed at and a
 soft accent on the selected one, numbers aligned by their digits (`Column.of` knows a numeric
 field; say `numeric = true` on any other column), and a pager and notes to match. Its colours are
-mixed from the text's own, so it follows a light or dark page by itself, and it uses logical
-properties alone, so it mirrors in right-to-left languages.
+mixed from the text's own, so it follows a light or dark page by itself, and it names no left or
+right, so it mirrors in right-to-left languages.
 
 For a header that stays in view while the rows scroll within a box of limited height:
 
@@ -155,7 +155,7 @@ To restyle it, set any of its custom properties, on `:root` or on anything aroun
 
 | Property | Default | Styles |
 |----------|---------|--------|
-| `--list-font-size`, `--list-heading-font-size` | `14px`, `12px` | The text of the rows and of the headings. |
+| `--list-font-size`, `--list-heading-font-size` | `14px`, `12px` | The text of the rows and of the headings: a length in `px` or `rem`, as one relative to the text around it is taken at each level of the table. |
 | `--list-padding-block`, `--list-padding-inline` | `8px`, `10px` | The padding of each cell. |
 | `--list-radius` | `6px` | The corners of the box, the inputs and the buttons. |
 | `--list-border` | The text's colour, at 15% | Every border. |

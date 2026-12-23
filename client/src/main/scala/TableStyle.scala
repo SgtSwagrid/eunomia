@@ -11,23 +11,9 @@ import org.scalajs.dom
   *
   * Every rule sits in the cascade layer named by [[layer]], so any rule of the
   * host's own that is in no layer overrides it, whatever its specificity. Most
-  * hosts need no rule at all, only these custom properties, set on `:root` or
-  * on anything around a table:
-  *   - `--list-font-size` (`14px`) and `--list-heading-font-size` (`12px`);
-  *   - `--list-padding-block` (`8px`) and `--list-padding-inline` (`10px`), the
-  *     padding of each cell;
-  *   - `--list-radius` (`6px`), of the table's box, its inputs and buttons;
-  *   - `--list-border`, the colour of every border;
-  *   - `--list-muted`, the colour of headings and notes;
-  *   - `--list-faint`, the background of the headings and of a row pointed at;
-  *   - `--list-accent`, the colour marking the ordering and keyboard focus;
-  *   - `--list-selected`, the background of the selected row;
-  *   - `--list-danger`, the colour of a filter that cannot be read and of a
-  *     query that could not be run;
-  *   - `--list-surface` (`Canvas`), the opaque colour behind [[sticky]]
-  *     headings, to be set wherever the page's background is not the browser's
-  *     own; and `--list-max-block-size` (`24rem`), the height a [[sticky]]
-  *     table scrolls within.
+  * hosts need no rule at all, only its `--list-*` custom properties, set on
+  * `:root` or on anything around a table, which the README lists with their
+  * defaults.
   *
   * The look is held by the classes alone, so a table a host draws by hand takes
   * it too: `list-table` on the `table`, inside a `list-table-scroll` box for
@@ -36,8 +22,8 @@ import org.scalajs.dom
   * `list-row-selected` and `list-numeric`.
   *
   * The colours left unset are mixed from the text's own colour, so the look
-  * follows a light or dark page by itself. Only logical properties are used, so
-  * it mirrors in right-to-left languages.
+  * follows a light or dark page by itself. No left or right is named, so it
+  * mirrors in right-to-left languages.
   */
 object TableStyle:
 
@@ -45,7 +31,7 @@ object TableStyle:
   val layer: String = "eunomia"
 
   /** The stylesheet, as CSS text, for a host which adds it to the page itself. */
-  val css: String = """@layer eunomia {
+  val css: String = raw"""@layer $layer {
 
   /* Each property a host may set is read once, here, with its default: on
      each of the three, so that a table drawn by hand needs no frame. */
@@ -96,7 +82,10 @@ object TableStyle:
     background-image: linear-gradient(var(--_faint), var(--_faint));
   }
 
-  .list-table th > span {
+  .list-table th > span,
+  .list-sort,
+  .list-empty,
+  .list-range {
     color: var(--_muted);
   }
 
@@ -141,19 +130,34 @@ object TableStyle:
     background-color: var(--_surface);
   }
 
-  .list-sort {
+  .list-sort,
+  .list-filter,
+  .list-page {
+    background: none;
+    font: inherit;
+  }
+
+  .list-sort,
+  .list-page {
     appearance: none;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  .list-filter,
+  .list-page {
+    border: 1px solid var(--_border);
+    border-radius: var(--_radius);
+    color: inherit;
+  }
+
+  .list-sort {
     display: inline-flex;
     align-items: center;
     gap: 4px;
     margin: 0;
-    padding: 0;
     border: 0;
     border-radius: 2px;
-    background: none;
-    font: inherit;
-    color: var(--_muted);
-    cursor: pointer;
   }
 
   /* The mark keeps its room while hidden, so that ordering moves nothing. */
@@ -186,12 +190,7 @@ object TableStyle:
     inline-size: 100%;
     min-inline-size: 6ch;
     padding: 4px 6px;
-    border: 1px solid var(--_border);
-    border-radius: var(--_radius);
-    background: transparent;
-    font: inherit;
     font-weight: 400;
-    color: inherit;
   }
 
   .list-filter::placeholder {
@@ -229,10 +228,6 @@ object TableStyle:
     text-align: center;
   }
 
-  .list-empty {
-    color: var(--_muted);
-  }
-
   .list-problem {
     color: var(--_danger);
   }
@@ -246,21 +241,12 @@ object TableStyle:
   }
 
   .list-range {
-    color: var(--_muted);
     font-variant-numeric: tabular-nums;
   }
 
   .list-page {
-    appearance: none;
     min-inline-size: 28px;
     min-block-size: 28px;
-    padding: 0;
-    border: 1px solid var(--_border);
-    border-radius: var(--_radius);
-    background: none;
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
   }
 
   .list-page:hover:enabled {
@@ -270,11 +256,6 @@ object TableStyle:
   .list-page:disabled {
     opacity: 0.4;
     cursor: default;
-  }
-
-  /* The arrows point with the reading direction. */
-  .list-page:dir(rtl) {
-    transform: scaleX(-1);
   }
 }
 """
@@ -290,7 +271,7 @@ object TableStyle:
     * The modifier giving a [[Table]] a header that stays in view while its rows
     * scroll within a box of limited height: `Table(...).amend(sticky)`.
     */
-  val sticky: Modifier[HtmlElement] = cls := Hooks.sticky
+  val sticky: Modifier[HtmlElement] = cls := Hook.Sticky.name
 
   private val id = "eunomia-table-style"
 

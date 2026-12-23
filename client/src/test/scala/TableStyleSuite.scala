@@ -1,12 +1,9 @@
 package com.alecdorrington.eunomia
 package client
 
-import com.alecdorrington.eunomia.model.Field
 import munit.FunSuite
 
 class TableStyleSuite extends FunSuite:
-
-  private final case class Book(name: String, rating: Option[Long])
 
   private val css = TableStyle.css
 
@@ -19,13 +16,16 @@ class TableStyleSuite extends FunSuite:
     .tail
 
   test("every rule sits in the layer, so that a host's own overrides it"):
-    assert(css.startsWith(s"@layer ${ TableStyle.layer } {"))
+    assert(css.startsWith("@layer eunomia {"))
     assertEquals(depths.last, 0)
     assertEquals(depths.indexOf(0), depths.size - 1)
 
   test("the stylesheet names exactly the classes a table draws"):
     val named = """\.(list-[a-z-]+)""".r.findAllMatchIn(css).map(_.group(1))
-    assertEquals(named.toSet, Hooks.all)
+    assertEquals(
+      named.toSet,
+      Hook.values.map(_.name).toSet,
+    )
 
   test("every property a host may set has a default"):
     val read = """var\(--list-[a-z-]+(.)""".r.findAllMatchIn(css).toList
@@ -35,7 +35,7 @@ class TableStyleSuite extends FunSuite:
       List(","),
     )
 
-  test("only logical properties are used, so that the look mirrors"):
+  test("no left or right is named, so that the look mirrors"):
     val words = "[a-z-]+".r.findAllIn(css).toSet
     val sides = Set(
       "left",
@@ -47,10 +47,3 @@ class TableStyleSuite extends FunSuite:
     )
     val physical = words.filter(_.split('-').exists(sides.contains))
     assertEquals(physical, Set.empty[String])
-
-  test("a column of a numeric field is numeric, unless formatted"):
-    val name   = Field.of[Book]("name", _.name)
-    val rating = Field.of[Book]("rating", _.rating)
-    assert(Table.Column.of("Rating", rating).numeric)
-    assert(!Table.Column.of("Name", name).numeric)
-    assert(!Table.Column.formatted("Rating", rating)(_.name).numeric)

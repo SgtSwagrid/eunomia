@@ -164,11 +164,11 @@ object Table:
       emptyNote: String = "Nothing to show.",
     )
     : HtmlElement = div(
-    cls := Hooks.frame,
+    cls := Hook.Frame.name,
     div(
-      cls := Hooks.scroll,
+      cls := Hook.Scroll.name,
       table(
-        cls := Hooks.table,
+        cls := Hook.Table.name,
         thead(
           tr(columns.map(heading(list, _))),
           Option.when(columns.exists(filterField(_).isDefined))(tr(
@@ -187,10 +187,10 @@ object Table:
     ),
     p(
       emptyNote,
-      cls := Hooks.empty,
+      cls := Hook.Empty.name,
       visibleWhen(list.items.map(_.isEmpty)),
     ),
-    child.maybe <-- list.problem.map(_.map(p(_, cls := Hooks.problem))),
+    child.maybe <-- list.problem.map(_.map(p(_, cls := Hook.Problem.name))),
     pager(list),
   )
 
@@ -201,7 +201,7 @@ object Table:
         case None        => span(column.label)
         case Some(field) => button(
             column.label,
-            cls := Hooks.sort,
+            cls := Hook.Sort.name,
             cls <-- list.orderOf(field).map(sortedClass),
             onClick --> (_ => list.toggleOrder(field)),
           ),
@@ -218,9 +218,9 @@ object Table:
     val problem = list.cellProblem(field)
     input(
       typ         := "text",
-      cls         := Hooks.filter,
+      cls         := Hook.Filter.name,
       placeholder := list.kindOf(field).fold("")(hint),
-      cls(Hooks.filterInvalid) <-- problem.map(_.isDefined),
+      cls(Hook.FilterInvalid.name) <-- problem.map(_.isDefined),
       title <-- problem.map(_.getOrElse("")),
       controlled(
         value <-- list.cell(field),
@@ -237,9 +237,9 @@ object Table:
       selected: Signal[Option[K]],
     )
     : HtmlElement = tr(
-    cls                      := Hooks.row,
-    cls(Hooks.rowSelectable) := select.isDefined,
-    cls(Hooks.rowSelected) <-- selected.map(_.contains(id)),
+    cls                          := Hook.Row.name,
+    cls(Hook.RowSelectable.name) := select.isDefined,
+    cls(Hook.RowSelected.name) <-- selected.map(_.contains(id)),
     select.map(choose => onClick --> (_ => choose(id))),
     columns.map(column => td(numeric(column), column.render(item))),
   )
@@ -247,7 +247,7 @@ object Table:
   private def pager[X](list: ListState[X]): HtmlElement =
     val shown = list.page.combineWith(list.total)
     div(
-      cls := Hooks.pager,
+      cls := Hook.Pager.name,
       visibleWhen(list.page.map(_.isDefined)),
       turner(
         list,
@@ -255,7 +255,7 @@ object Table:
         list.page.map(_.forall(_.offset == 0)),
       )(_.previous),
       span(
-        cls := Hooks.range,
+        cls := Hook.Range.name,
         text <-- shown.mapN(range),
       ),
       turner(list, "›", shown.mapN(atEnd))(_.next),
@@ -270,21 +270,21 @@ object Table:
     (turn: Page => Page)
     : HtmlElement = button(
     arrow,
-    cls := Hooks.page,
+    cls := Hook.Page.name,
     disabled <-- blocked,
     onClick.compose(_.sample(list.page)) -->
       (_.foreach(page => list.showPage(turn(page)))),
   )
 
   private def numeric[X](column: Column[X]): Modifier[HtmlElement] =
-    cls(Hooks.numeric) := column.numeric
+    cls(Hook.Numeric.name) := column.numeric
 
   private def filterField[X](column: Column[X]): Option[String] = column
     .field
     .filter(_ => column.filterable)
 
   private def sortedClass(key: Option[Order]): String = key.fold("")(key =>
-    if key.descending then Hooks.sortedDesc else Hooks.sortedAsc,
+    if key.descending then Hook.SortedDesc.name else Hook.SortedAsc.name,
   )
 
   private def hint(kind: Kind): String = kind match

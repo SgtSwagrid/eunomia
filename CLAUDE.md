@@ -31,10 +31,13 @@ in a database or over the wire, for full stack websites built on Slick and Lamin
   restyled through `--list-*` custom properties (each read once, with its default, on the frame, the box and the
   table alike, so that a host's hand-drawn table with the same classes takes the look without a frame).
   It is a string, as `laminar-css` had no release on Maven Central when it was written; don't depend on a
-  component library for it. The classes are named once, in `Hooks`: a class added to the `Table` goes there
+  component library for it. The classes are named once, in `Hook`: a class added to the `Table` goes there
   and into `TableStyle.css`, and `TableStyleSuite` fails if the two differ, if a `--list-*` property is read
-  without a default, or if a physical property (`left`, `width`, ...) is used. The stylesheet never sets
-  `display` on what `Visibility` hides inline, keeps borders on the cells (`border-collapse: separate`, as a
+  without a default, or if a side is named (`left`, `width`, ...). What `Visibility` hides, its inline
+  `display: none` hides whatever the stylesheet sets, so no `display` there is ever `!important`. A shared
+  rule's declarations come before the rules of the classes it names, which override them. The stylesheet
+  never mirrors the pager's arrows, which the browser already does (`‹` and `›` are mirrored characters),
+  keeps borders on the cells (`border-collapse: separate`, as a
   collapsed border stays behind a sticky header), sticks the whole `thead` (it may be two rows tall), and puts
   no `color` on a cell, as the default colours are mixed from `currentColor` where they are used. The tests
   run in Node with no DOM, so a change to the look is checked by eye in a browser. The `Table` has no
