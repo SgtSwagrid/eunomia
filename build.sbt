@@ -1,9 +1,35 @@
 import IdeSettings.packagePrefix
+import org.scalajs.jsenv.nodejs.NodeJSEnv
 import org.scalajs.sbtplugin.ScalaJSPlugin
-import sbt._
-import sbt.Keys._
-import sbtunidoc.BaseUnidocPlugin.autoImport.*
 import sbtunidoc.ScalaUnidocPlugin
+
+ThisBuild / description :=
+  "Filtering, ordering and paging of lists for full stack Scala websites."
+
+ThisBuild / homepage := Some(uri("https://github.com/SgtSwagrid/eunomia"))
+
+// Stated, as the git remote is the host's when built there.
+ThisBuild / scmInfo := Some(ScmInfo(
+  uri("https://github.com/SgtSwagrid/eunomia"),
+  "scm:git:https://github.com/SgtSwagrid/eunomia.git",
+))
+
+ThisBuild / organization         := "com.alecdorrington"
+ThisBuild / organizationName     := "SgtSwagrid"
+ThisBuild / organizationHomepage := Some(uri("https://github.com/SgtSwagrid"))
+
+// Still in beta: anything may change between minor versions until 1.0.0.
+ThisBuild / versionScheme := Some("early-semver")
+
+ThisBuild / licenses :=
+  List("MIT" -> uri("https://opensource.org/licenses/MIT"))
+
+ThisBuild / developers := List(Developer(
+  id = "SgtSwagrid",
+  name = "Alec Dorrington",
+  email = "alecdorrington@gmail.com",
+  url = uri("https://github.com/SgtSwagrid"),
+))
 
 // Developed within a larger private project, which includes this build by
 // reference and syncs it here. Every project id is prefixed with the library's
@@ -20,6 +46,13 @@ ThisBuild / scalacOptions ++= Seq(
 )
 
 val projectRoot = "com.alecdorrington.eunomia"
+
+// Whatever is compiled to JavaScript runs in the Node.js that sbt downloads
+// itself (see `ManagedNode`), never in one on the `PATH`.
+ThisBuild / jsEnv := Def.uncached {
+  val node = ManagedNode.nodeExecutable.value.getAbsolutePath
+  NodeJSEnv(NodeJSEnv.Config().withExecutable(node))
+}
 
 // The matrices' sources sit in their packages' directories rather than under a
 // package prefix, as IntelliJ never gives one to the sources the JVM and JS
@@ -98,5 +131,10 @@ lazy val eunomia = project
       eunomiaTapir.jvm(scala3),
       eunomiaServer,
     ),
-    ScalaUnidoc / unidoc / scalacOptions ++= Seq("-project", "Eunomia"),
+    // sbt already names the project to Scaladoc, after its artifact, so that
+    // name is replaced: an option given twice is warned of.
+    ScalaUnidoc / unidoc / scalacOptions ~= { options =>
+      val (before, after) = options.span(_ != "-project")
+      before ++ Seq("-project", "Eunomia") ++ after.drop(2)
+    },
   )
