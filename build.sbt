@@ -31,9 +31,8 @@ ThisBuild / developers := List(Developer(
   url = uri("https://github.com/SgtSwagrid"),
 ))
 
-// Developed within a larger private project, which includes this build by
-// reference and syncs it here. Every project id is prefixed with the library's
-// name, so that none clashes with the host's.
+// Other builds include this one by reference. Every project id is prefixed
+// with the library's name, so that none clashes with theirs.
 
 val scala3 = "3.9.0"
 
